@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pertemuan 1 · Investigasi Statistika</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f1;--card:#fff;--ink:#17302b;--mut:#4f6862;--ac:#0f766e;--acs:#d5ece8;--am:#f2a900;--ams:#fff1c9;--ok:#16794a;--no:#b3261e;--ln:#c5d6d1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10201d;--card:#182b27;--ink:#e6f0ed;--mut:#a3bbb5;--ac:#4fd1c0;--acs:#1f3f3a;--am:#f2b632;--ams:#3d3314;--ok:#5fd596;--no:#ff8a80;--ln:#2f4a44}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10201d;--card:#182b27;--ink:#e6f0ed;--mut:#a3bbb5;--ac:#4fd1c0;--acs:#1f3f3a;--am:#f2b632;--ams:#3d3314;--ok:#5fd596;--no:#ff8a80;--ln:#2f4a44}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.5 "Avenir Next","Trebuchet MS",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--ln);background:var(--card);border-radius:10px;padding:8px 14px}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+nav button.on,button.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button.on,:root:not([data-theme="light"]) button.sel{color:#0b1a17}}
+.card{background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+.card p{margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--acs);margin:4px 6px 0 0}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--no);font-weight:700}
+.note{background:var(--ams);border-left:8px solid var(--am);padding:14px 18px;border-radius:10px;margin:12px 0;font-size:26px;font-weight:700}
+.big{font-size:22px;font-weight:700}
+.lp{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;padding:8px 0;border-bottom:4px solid var(--ink);min-height:300px}
+.col{flex:1 0 76px;display:flex;flex-direction:column-reverse;align-items:center;gap:2px;cursor:default;border-radius:8px;padding:2px 0 0}
+.col.add{cursor:copy}
+.col.hl{background:var(--ams);outline:3px solid var(--am)}
+.x{font-weight:800;color:var(--ac);line-height:1;font-size:36px}
+.cnt{font-size:24px;color:var(--ink);border-top:2px solid var(--ln);width:100%;text-align:center;padding-top:2px}
+.axis{display:flex;gap:4px;overflow-x:auto}
+.axis span{flex:1 0 76px;text-align:center;font-weight:700;font-size:26px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:6px 10px;border-bottom:1px solid var(--ln);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.bar{height:26px;border-radius:13px;background:var(--acs);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .25s}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px}
+.steps button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.steps button.done{background:var(--acs);border-color:var(--ok)}
+.bignum{font-size:clamp(96px,22vw,180px);font-weight:800;color:var(--ac);text-align:center;line-height:1.1;margin:8px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Berapa Kali Teman-Temanku Jajan di Kantin dalam Seminggu?</h1>
+<p class="sub">Pertemuan 1 · Investigasi Statistika (TP D.1.1.1 sampai D.1.1.4)</p>
+<nav id="tabs"></nav>
+<div id="v"></div>
+</main>
+<script>
+// ---------- data dan keadaan ----------
+const D=[1,2,4,6,7,5,3,2,1,0,1];            // data kelas 7A (nilai 0 sampai 10), 32 murid
+let cur=D.slice(),mode="a",tab=0,hl=[],msg="",hist=[],rev=1;
+const sum=a=>a.reduce((p,c)=>p+c,0);
+const T=["1. Pertanyaan statistik","2. Line plot","3. Total porsi","4. Langkah investigasi","5. Undi nomor (NHT)"];
+
+// Tab 1: [pertanyaan, jawaban lima murid, statistik? (1 = ya)]
+const Q=[
+["Berapa kali murid kelas VII jajan di kantin dalam seminggu?",["3 kali","5 kali","0 kali","4 kali","7 kali"],1],
+["Jam berapa bel istirahat pertama berbunyi?",["09.30","09.30","09.30","09.30","09.30"],0],
+["Minuman apa yang paling disukai murid kelas VII?",["Es teh","Jus jeruk","Air mineral","Es teh","Susu"],1],
+["Berapa harga seporsi nasi goreng di kantin?",["Rp12.000","Rp12.000","Rp12.000","Rp12.000","Rp12.000"],0],
+["Berapa uang jajan murid kelas VII setiap hari?",["Rp5.000","Rp15.000","Rp10.000","Rp8.000","Rp20.000"],1],
+["Siapa nama pengelola kantin sekolah kita?",["Bu Rina","Bu Rina","Bu Rina","Bu Rina","Bu Rina"],0]];
+const g=Q.map(()=>null),asked=Q.map(()=>false);
+let ciri=null,qi=0;
+const CIRI=[["Jawabannya hanya satu dan sudah pasti",0],["Jawabannya bervariasi dan dapat dijawab dengan data",1],["Jawabannya selalu berupa angka",0]];
+
+// Tab 4: langkah investigasi
+const S=["Rumuskan pertanyaan","Kumpulkan data","Olah dan sajikan data","Interpretasikan untuk menjawab pertanyaan"];
+let nxt=0,smsg="",ord=[2,0,3,1];
+function shuffle(){let a;do{a=[0,1,2,3].sort(()=>Math.random()-.5)}while(a.every((v,i)=>v===i));return a}
+
+// Tab 5: undi nomor
+let ng=3,drawn=null,drawHist=[];
+
+// ---------- Tab 1 ----------
+function ciriBox(){
+let h='';
+CIRI.forEach((o,i)=>{h+=`<button class="opt ${ciri===i?'sel':''}" data-c="${i}">${o[0]}</button>`});
+if(ciri===1)h+='<div class="note">Tepat! Pertanyaan statistik: jawabannya bervariasi dan dapat dijawab dengan data.</div>';
+if(ciri===0)h+='<p class="bad">Itu ciri pertanyaan yang bukan statistik. Lihat kolom jawaban pada tabel.</p>';
+if(ciri===2)h+='<p class="bad">Belum tepat. Minuman favorit adalah pertanyaan statistik, tetapi jawabannya bukan angka.</p>';
+return h}
+
+function t1(){
+if(qi<6){const q=Q[qi],i=qi,v=q[2]===1;
+let h=`<p>Pertanyaan <b>${i+1}</b> dari 6</p><div class="bar"><i style="width:${i/6*100}%"></i></div>
+<div class="card"><p class="big">${q[0]}</p>
+<p><b>① Tebak:</b> apakah ini pertanyaan statistik?</p>
+<div class="row"><button data-g="${i}:1" class="${g[i]===1?'sel':''}">Ya, statistik</button><button data-g="${i}:0" class="${g[i]===0?'sel':''}">Bukan statistik</button></div>`;
+if(g[i]!==null){h+='<p style="margin-top:16px"><b>② Tanya 5 murid:</b></p>';
+if(!asked[i])h+=`<button data-a="${i}" class="sel">Tanya 5 murid sekarang</button>`;
+else{h+='<p><b>③ Jawaban 5 murid:</b></p><div>'+q[1].map(a=>`<span class="chip" style="font-size:26px">${a}</span>`).join('')+'</div>';
+h+=`<div class="note">${v?'Jawabannya BERBEDA-BEDA → pertanyaan statistik ✔':'Jawabannya SAMA SEMUA → bukan pertanyaan statistik ✘'}</div>`;
+h+=`<p class="${g[i]===q[2]?'good':'bad'}">${g[i]===q[2]?'Tebakan kelompok tepat.':'Tebakan kelompok belum tepat.'}</p><button data-nx="1" class="sel">${i<5?'Pertanyaan berikutnya':'Lihat rangkuman'}</button>`}}
+return h+'</div>'}
+let h='<p class="big">Rangkuman enam pertanyaan</p><div class="card"><table><tr><th>Pertanyaan</th><th>Jawaban 5 murid</th><th>Statistik?</th></tr>';
+Q.forEach(q=>{h+=`<tr><td>${q[0]}</td><td>${q[2]===1?'berbeda-beda':'sama semua'}</td><td>${q[2]===1?'✔ Ya':'✘ Bukan'}</td></tr>`});
+h+='</table></div><div class="card"><p class="big">Dari tabel di atas, apa ciri pertanyaan statistik?</p>'+ciriBox();
+return h+'<button data-rs="1" style="margin-top:10px">Ulangi dari pertanyaan 1</button></div>'}
+
+// ---------- Tab 2 ----------
+function t2(){
+const n=sum(cur);
+let h=`<div class="row" style="margin-bottom:10px"><button data-m="a" class="${mode==='a'?'sel':''}">Data kelas 7A (contoh)</button>
+<button data-m="b" class="${mode==='b'?'sel':''}">Data kelas kita (ketuk kolom untuk menambah X)</button>
+${mode==='b'?'<button data-undo="1">Batalkan X terakhir</button><button data-reset="1">Kosongkan</button>':''}</div>
+<div class="card"><p><b>Berapa kali kamu jajan di kantin dalam seminggu?</b> Satu tanda <span class="x">X</span> mewakili satu murid. Jumlah murid: <b>${n}</b></p>
+<div class="lp">`;
+cur.forEach((c,i)=>{h+=`<div class="col ${mode==='b'?'add':''} ${hl.includes(i)?'hl':''}" data-col="${i}"><b class="cnt">${c}</b>${'<span class="x">X</span>'.repeat(c)}</div>`});
+h+='</div><div class="axis">'+cur.map((c,i)=>`<span>${i}</span>`).join('')+'</div></div>';
+h+=`<div class="row"><button data-q="1">Berapa murid jajan tepat 4 kali?</button><button data-q="2">Berapa murid jajan lebih dari 5 kali?</button><button data-q="3">Nilai mana yang paling jauh dari yang lain?</button><button data-q="4">Apa arti nilai 0?</button></div>`;
+if(msg&&msg[0]==="L")h+=`<div class="note">${msg.slice(1)}</div>`;
+return h}
+
+// ---------- Tab 3 ----------
+function t3(){
+const rows=cur.map((c,i)=>[i,c]).filter(r=>r[1]>0),n=sum(cur);
+if(!n)return '<div class="note">Data kelas masih kosong. Kembali ke tab Line plot dan isi data kelas kita, atau pilih data kelas 7A.</div>';
+let run=0;
+let h=`<div class="card"><p>Jika satu kali jajan = satu porsi, berapa porsi yang dibutuhkan ${n} murid dalam seminggu?</p>
+<p><b>Cara lambat:</b> menjumlahkan ${n} data satu per satu. <b>Cara cepat:</b> kalikan nilai dengan banyak murid, lalu jumlahkan.</p>
+<table><tr><th>Jajan per minggu</th><th>Banyak murid</th><th>Porsi</th><th>Jumlah berjalan</th></tr>`;
+rows.slice(0,rev).forEach(r=>{run+=r[0]*r[1];h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[0]} × ${r[1]} = ${r[0]*r[1]}</td><td><b>${run}</b></td></tr>`});
+h+='</table><div class="row" style="margin-top:12px">';
+if(rev<rows.length)h+='<button data-rv="1">Tambah baris berikutnya</button><button data-rv="9">Tampilkan semua</button>';
+else h+='<button data-rv="0">Ulangi dari awal</button>';
+h+='</div>';
+if(rev>=rows.length)h+=`<div class="note"><span class="big">Total = ${run} porsi per minggu.</span><br>Cara cepat memakai perkalian, jadi tidak perlu menjumlahkan ${n} angka satu per satu.</div>`;
+return h+'</div>'}
+
+// ---------- Tab 4 ----------
+function t4(){
+let h=`<div class="card"><p class="big">Urutkan langkah investigasi statistika</p><p>Ketuk langkah dari yang paling pertama.</p><div class="steps">`;
+ord.forEach(i=>{h+=`<button data-s="${i}" class="${i<nxt?'done':''}">${i<nxt?(i+1)+'. ':''}${S[i]}</button>`});
+h+='</div>';
+if(smsg)h+=`<p class="${nxt===4?'good':'bad'}">${smsg}</p>`;
+h+='<button data-rst4="1" style="margin-top:6px">Ulangi</button>';
+return h+'</div>'}
+
+// ---------- Tab 5 ----------
+function t5(){
+let h=`<div class="card"><p class="big">Undi nomor anggota (NHT)</p>
+<p>Satu kelompok terdiri dari 3 anggota (nomor 1, 2, 3). Tekan “Undi nomor”. Anggota dengan nomor yang muncul menjelaskan hasil kelompoknya.</p>
+<div class="bignum" aria-live="polite">${drawn===null?'?':drawn}</div>
+<div class="row"><button data-draw="1" class="sel">Undi nomor</button>${drawHist.length?'<button data-clr="1">Kosongkan riwayat</button>':''}</div>`;
+if(drawHist.length)h+='<p style="margin-top:12px"><b>Riwayat undian:</b></p><div>'+drawHist.map(n=>`<span class="chip">${n}</span>`).join('')+'</div>';
+return h+'</div>'}
+
+// ---------- tampilan dan interaksi ----------
+function draw(){
+document.getElementById("tabs").innerHTML=T.map((t,i)=>`<button data-t="${i}" class="${i===tab?'on':''}">${t}</button>`).join("");
+document.getElementById("v").innerHTML=[t1,t2,t3,t4,t5][tab]()}
+
+document.addEventListener("click",e=>{
+const b=e.target.closest("[data-t],[data-nx],[data-rs],[data-g],[data-a],[data-c],[data-m],[data-col],[data-q],[data-rv],[data-s],[data-undo],[data-reset],[data-rst4],[data-ng],[data-draw],[data-clr]");
+if(!b)return;const d=b.dataset;
+if(d.t!==undefined){tab=+d.t;msg="";hl=[]}
+else if(d.g!==undefined){const[i,v]=d.g.split(":");g[i]=+v}
+else if(d.a!==undefined){if(g[d.a]!==null)asked[d.a]=true}
+else if(d.nx!==undefined)qi=Math.min(qi+1,6);
+else if(d.rs!==undefined){qi=0;g.fill(null);asked.fill(false);ciri=null}
+else if(d.c!==undefined)ciri=+d.c;
+else if(d.m!==undefined){mode=d.m;cur=mode==="a"?D.slice():Array(11).fill(0);hl=[];msg="";rev=1;hist=[]}
+else if(d.col!==undefined){if(mode==="b"){cur[d.col]++;hist.push(+d.col)}}
+else if(d.undo!==undefined){const x=hist.pop();if(x!==undefined)cur[x]--}
+else if(d.reset!==undefined){cur=Array(11).fill(0);hist=[]}
+else if(d.q!==undefined){const q=+d.q;
+ if(q===1){hl=[4];msg="L"+`Tepat 4 kali: <b>${cur[4]} murid</b>.`}
+ if(q===2){hl=[6,7,8,9,10];msg="L"+`Lebih dari 5 kali (6, 7, 8, ...): <b>${sum(cur.slice(6))} murid</b>.`}
+ if(q===3){const nz=cur.map((c,i)=>c>0?i:-1).filter(i=>i>=0);
+  if(nz.length<2){hl=[];msg="L"+"Isi lebih banyak data dulu."}
+  else{const hi=nz[nz.length-1],lo=nz[0];
+   if(hi-nz[nz.length-2]>=2){hl=[hi];msg="L"+`Nilai <b>${hi}</b> kali (${cur[hi]} murid) letaknya terpisah jauh dari kelompok lain. Nilai seperti ini disebut <b>pencilan</b>. Mengapa ia berbeda dari teman-temannya?`}
+   else if(nz[1]-lo>=2){hl=[lo];msg="L"+`Nilai <b>${lo}</b> kali (${cur[lo]} murid) letaknya terpisah jauh dari kelompok lain. Nilai seperti ini disebut <b>pencilan</b>. Mengapa ia berbeda dari teman-temannya?`}
+   else{hl=[];msg="L"+"Pada data ini tidak ada nilai yang terpisah jauh dari kelompok lain."}}}
+ if(q===4){hl=[0];msg="L"+(cur[0]>0?`Nilai 0 berarti ada murid yang tidak pernah jajan di kantin (membawa bekal atau tidak jajan). Kantin perlu tahu bahwa tidak semua murid membeli.`:`Pada data ini belum ada murid dengan nilai 0. Nilai 0 berarti ada murid yang tidak pernah jajan di kantin, dan itu tetap data yang penting.`)}}
+else if(d.rv!==undefined){const r=+d.rv;rev=r===0?1:r===9?99:rev+1}
+else if(d.s!==undefined){const i=+d.s;
+ if(i===nxt){nxt++;smsg=nxt===4?"Tepat! Langkahnya: rumuskan pertanyaan, kumpulkan data, olah dan sajikan, lalu interpretasikan.":""}
+ else if(i>nxt)smsg="Belum tepat. Langkah apa yang harus dikerjakan lebih dulu?"}
+else if(d.rst4!==undefined){nxt=0;smsg="";ord=shuffle()}
+else if(d.ng!==undefined){ng=+d.ng;drawn=null}
+else if(d.draw!==undefined){drawn=1+Math.floor(Math.random()*ng);drawHist.push(drawn)}
+else if(d.clr!==undefined){drawHist=[];drawn=null}
+draw()});
+draw();
+</script>
+</body>
+</html>
